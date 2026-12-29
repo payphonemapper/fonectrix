@@ -2,185 +2,355 @@
 <html lang="en">
 <head>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta id="viewport-meta" name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fonectrix — The Public Cord Registry</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
-        body { 
-            font-family: 'Inter', sans-serif; 
+        body {
+            font-family: 'Inter', sans-serif;
             -webkit-font-smoothing: antialiased;
         }
         .drawer-transition { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
         .hidden-drawer { transform: translateX(100%); }
-        
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        .list-item { transition: all 0.2s ease; }
-        .list-item:hover { background-color: #f8fafc; }
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1114116584286802"
-     crossorigin="anonymous"></script>
     </style>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1114116584286802"
+     crossorigin="anonymous"></script>
 </head>
-<body class="bg-white text-slate-900 selection:bg-blue-100 overflow-x-hidden">
+<body class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-blue-100 dark:selection:bg-blue-900 overflow-x-hidden transition-colors">
 
     <!-- Navigation -->
-    <nav class="max-w-4xl mx-auto px-6 py-8 md:py-12 flex justify-between items-center border-b border-slate-100">
+    <nav class="relative max-w-4xl mx-auto px-6 py-8 md:py-12 flex justify-between items-center border-b border-slate-100 dark:border-slate-800">
         <div class="flex items-center cursor-pointer group" onclick="resetState()">
             <img src="https://raw.githubusercontent.com/payphonemapper/webimages/main/fonectrix%20part%20of%20pfm.png" alt="Fonectrix" class="h-8 md:h-10 w-auto transition-opacity group-hover:opacity-75" onerror="this.onerror=null; this.src='https://via.placeholder.com/200x40?text=Fonectrix';">
         </div>
-        <div class="flex gap-4 md:gap-6">
-            <button onclick="setView('list')" id="btn-list" class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-blue-600 transition-colors cursor-pointer" data-t="nav_index">Index</button>
-            <button onclick="setView('nearest')" id="btn-nearest" class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors cursor-pointer" data-t="nav_nearest">Nearest</button>
-            <button onclick="setView('stats')" id="btn-stats" class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors cursor-pointer" data-t="nav_stats">Stats</button>
-            <button onclick="setView('settings')" id="btn-settings" class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors cursor-pointer" data-t="nav_settings">Settings</button>
+
+        <!-- Desktop Navigation -->
+        <div class="hidden md:flex gap-6">
+            <button onclick="setView('list')" id="btn-list" class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 transition-colors cursor-pointer" data-t="nav_index">Index</button>
+            <button onclick="setView('nearest')" id="btn-nearest" class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" data-t="nav_nearest">Nearest</button>
+            <button onclick="setView('stats')" id="btn-stats" class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" data-t="nav_stats">Stats</button>
+            <button onclick="setView('donate')" id="btn-donate" class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" data-t="nav_donate">Donate</button>
+            <button onclick="setView('settings')" id="btn-settings" class="text-xs font-bold uppercase tracking-widest text-slate-400 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" data-t="nav_settings">Settings</button>
+        </div>
+
+        <!-- Mobile Hamburger Button -->
+        <button type="button" onclick="toggleMobileMenu()" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden p-2 rounded-xl border border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 transition-colors cursor-pointer">
+            <i data-lucide="menu" size="20"></i>
+        </button>
+
+        <!-- Mobile Hamburger Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden absolute left-6 right-6 top-full mt-2 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-xl z-40 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+            <button onclick="setView('list'); closeMobileMenu();" id="mbtn-list" class="w-full px-5 py-4 text-left text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer" data-t="nav_index">Index</button>
+            <button onclick="setView('nearest'); closeMobileMenu();" id="mbtn-nearest" class="w-full px-5 py-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer" data-t="nav_nearest">Nearest</button>
+            <button onclick="setView('stats'); closeMobileMenu();" id="mbtn-stats" class="w-full px-5 py-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer" data-t="nav_stats">Stats</button>
+            <button onclick="setView('donate'); closeMobileMenu();" id="mbtn-donate" class="w-full px-5 py-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer" data-t="nav_donate">Donate</button>
+            <button onclick="setView('settings'); closeMobileMenu();" id="mbtn-settings" class="w-full px-5 py-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer" data-t="nav_settings">Settings</button>
         </div>
     </nav>
 
     <!-- Main Content -->
     <main class="max-w-4xl mx-auto px-6 py-12">
-        
+
         <!-- List View -->
         <div id="view-list" class="space-y-12">
-            <!-- Hero Cover Section -->
-            <div class="py-12 md:py-20 border-b border-slate-50">
+            <div class="py-12 md:py-20 border-b border-slate-50 dark:border-slate-900">
                 <div class="max-w-2xl">
                     <h1 class="text-5xl md:text-7xl font-black tracking-tighter leading-tight uppercase mb-6" data-t="hero_title">
                         Making Booths Easy To Find
                     </h1>
-                    <p class="text-lg md:text-xl text-slate-400 font-light leading-relaxed" data-t="hero_subtitle">
-                        Discover and preserve the heritage of public communication access points across continents worldwide.
+                    <p class="text-lg md:text-xl text-slate-400 dark:text-slate-400 font-light leading-relaxed" data-t="hero_subtitle">
+                        Discover and preserve public communication access points across continents.
                     </p>
                 </div>
             </div>
 
             <div class="space-y-6">
                 <div class="relative group">
-                    <i data-lucide="search" class="absolute left-0 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-blue-500 transition-colors pointer-events-none" size="24"></i>
-                    <input 
+                    <i data-lucide="search" class="absolute left-0 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-600 group-focus-within:text-blue-500 transition-colors pointer-events-none" size="24"></i>
+                    <input
                         id="search-input"
-                        type="text" 
-                        placeholder="Search locations or IDs..."
+                        type="text"
+                        placeholder="Search locations or enter the Booth ID..."
                         oninput="handleSearch(this.value)"
-                        class="w-full bg-transparent border-b-2 border-slate-100 py-6 pl-10 text-2xl md:text-3xl font-light focus:outline-none focus:border-slate-900 transition-colors placeholder:text-slate-200"
+                        class="w-full bg-transparent border-b-2 border-slate-100 dark:border-slate-800 py-6 pl-10 text-2xl md:text-3xl font-light focus:outline-none focus:border-slate-900 dark:focus:border-white transition-colors placeholder:text-slate-200 dark:placeholder:text-slate-700"
                         data-t-placeholder="search_placeholder"
                     >
                 </div>
-                
-                <div id="country-filters" class="flex flex-wrap gap-2 pt-2">
-                    <!-- Filters injected here -->
-                </div>
+
+                <div id="country-filters" class="flex flex-wrap gap-2 pt-2"></div>
             </div>
 
-            <div id="directory-list" class="divide-y divide-slate-100">
-                <!-- Items injected here -->
-            </div>
+            <div id="directory-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
         </div>
 
         <!-- Nearest View -->
         <div id="view-nearest" class="hidden space-y-12">
-            <div class="text-center space-y-6 py-12 border-b border-slate-100">
-                <button onclick="findNearest()" class="bg-slate-900 text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-600 transition-colors shadow-lg shadow-slate-200 flex items-center justify-center gap-3 mx-auto cursor-pointer" id="btn-locate">
+            <div class="text-center space-y-6 py-12 border-b border-slate-100 dark:border-slate-800">
+                <button onclick="findNearest()" class="bg-slate-900 dark:bg-blue-600 text-white px-8 py-4 rounded-2xl font-bold hover:bg-blue-600 dark:hover:bg-blue-500 transition-colors shadow-lg shadow-slate-200 dark:shadow-none flex items-center justify-center gap-3 mx-auto cursor-pointer" id="btn-locate">
                     <i data-lucide="navigation" size="20"></i> <span data-t="nearest_btn">Find Nearest Booths</span>
                 </button>
                 <p id="nearest-status" class="text-slate-400 font-light text-sm hidden"></p>
-
-                <!-- Regional Buttons categorized by Country -->
-                <div id="region-navigation" class="mt-12 space-y-8 text-left">
-                    <!-- Categories injected here -->
-                </div>
+                <div id="region-navigation" class="mt-12 space-y-8 text-left"></div>
             </div>
-            <div id="nearest-list" class="divide-y divide-slate-100">
-                <!-- Items injected here -->
-            </div>
+            <div id="nearest-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
         </div>
 
         <!-- Stats View -->
         <div id="view-stats" class="hidden space-y-16">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 border-b border-slate-100 pb-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 border-b border-slate-100 dark:border-slate-800 pb-12">
                 <div>
                     <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1 block" data-t="stats_global_label">Global Reach</label>
-                    <div id="stat-countries" class="text-5xl md:text-6xl font-black tracking-tighter">0</div>
-                    <p class="text-slate-400 text-sm font-light mt-1" data-t="stats_global_sub">Sovereign Nations</p>
+                    <div id="stat-countries" class="text-5xl md:text-6xl font-black tracking-tighter text-slate-900 dark:text-white">0</div>
+                    <p class="text-slate-400 text-sm font-light mt-1" data-t="stats_global_sub">Countries</p>
                 </div>
                 <div>
-                    <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1 block" data-t="stats_access_label">Total Access Points</label>
-                    <div id="stat-booths" class="text-5xl md:text-6xl font-black tracking-tighter text-blue-600">0</div>
+                    <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1 block" data-t="stats_access_label">Total Phones Mapped</label>
+                    <div id="stat-booths" class="text-5xl md:text-6xl font-black tracking-tighter text-blue-700 dark:text-blue-400">0</div>
                     <p class="text-slate-400 text-sm font-light mt-1" data-t="stats_access_sub">Verified Public Booths</p>
                 </div>
             </div>
 
             <div class="space-y-8">
-                <h3 class="text-xs font-black uppercase tracking-widest text-slate-400" data-t="stats_density">Regional Density</h3>
-                <div id="density-bars" class="space-y-10">
-                    <!-- Bars injected here -->
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-400" data-t="stats_density">Regional Density</h3>
+                    <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-1" role="group" aria-label="Density display mode">
+                        <button type="button" id="stats-mode-count" onclick="setStatsDisplayMode('count')" class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest bg-blue-700 text-white transition-colors cursor-pointer" data-t="stats_mode_count">Count</button>
+                        <button type="button" id="stats-mode-percent" onclick="setStatsDisplayMode('percent')" class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" data-t="stats_mode_percent">%</button>
+                    </div>
                 </div>
+                <div id="density-bars" class="space-y-10"></div>
             </div>
         </div>
 
-        <!-- Settings View -->
-        <div id="view-settings" class="hidden space-y-16">
-            <div class="space-y-8">
+        <!-- Donate View -->
+        <div id="view-donate" class="hidden space-y-8">
+            <div class="border-b border-slate-100 dark:border-slate-800 pb-8">
+                <h2 class="text-3xl md:text-4xl font-black tracking-tighter uppercase" data-t="donate_title">Support PayFoneMap Team</h2>
+            </div>
+
+            <div class="bg-slate-50/70 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <p class="text-slate-600 dark:text-slate-300 font-light leading-relaxed text-sm md:text-base max-w-2xl" data-t="donate_subtitle">
+                    Independent, community-funded mapping project supporting public telephone documentation and infrastructure.
+                </p>
+                <button type="button" onclick="scrollToKofi()" class="bg-slate-900 dark:bg-blue-600 text-white px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-blue-600 dark:hover:bg-blue-500 transition-colors shrink-0 cursor-pointer self-start md:self-center" data-t="donate_scroll_btn">Support our Team</button>
+            </div>
+
+            <div id="kofi-panel" class="max-w-md mx-auto border border-slate-100 dark:border-slate-800 rounded-2xl overflow-hidden bg-[#f9f9f9]">
+                <iframe id="kofiframe" src="https://ko-fi.com/payfonemap/?hidefeed=true&widget=true&embed=true&preview=true" style="border:none;width:100%;padding:4px;background:#f9f9f9;display:block;" height="515" scrolling="no" title="Support PayFoneMap"></iframe>
+            </div>
+        </div>
+
+        <!-- Settings View (Square Grid) -->
+        <div id="view-settings" class="hidden space-y-8">
+            <div class="border-b border-slate-100 dark:border-slate-800 pb-6">
                 <h2 class="text-3xl font-black tracking-tighter uppercase" data-t="settings_title">Application Settings</h2>
-                
-                <!-- Language Selection -->
-                <div class="space-y-4">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Tile 1: Regional Language (scroll button removed) -->
+                <div class="aspect-square rounded-3xl border border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/50 p-6 flex flex-col justify-between">
                     <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest block" data-t="settings_lang_label">Regional Language</label>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="changeLanguage('en')" class="px-4 py-2 border rounded-xl text-xs font-bold transition-all hover:border-slate-900 lang-btn" id="lang-en">English</button>
-                        <button onclick="changeLanguage('fr-CA')" class="px-4 py-2 border rounded-xl text-xs font-bold transition-all hover:border-slate-900 lang-btn" id="lang-fr-CA">Français (CA)</button>
-                        <button onclick="changeLanguage('pt')" class="px-4 py-2 border rounded-xl text-xs font-bold transition-all hover:border-slate-900 lang-btn" id="lang-pt">Português</button>
-                        <button onclick="changeLanguage('zh')" class="px-4 py-2 border rounded-xl text-xs font-bold transition-all hover:border-slate-900 lang-btn" id="lang-zh">繁體中文</button>
-                        <button onclick="changeLanguage('ko')" class="px-4 py-2 border rounded-xl text-xs font-bold transition-all hover:border-slate-900 lang-btn" id="lang-ko">한국어</button>
-                        <button onclick="changeLanguage('ru')" class="px-4 py-2 border rounded-xl text-xs font-bold transition-all hover:border-slate-900 lang-btn" id="lang-ru">Русский</button>
+                    <div class="flex flex-wrap gap-2 my-auto">
+                        <button onclick="changeLanguage('en')" class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold transition-all hover:border-slate-900 dark:hover:border-white lang-btn cursor-pointer" id="lang-en">English</button>
+                        <button onclick="changeLanguage('fr-CA')" class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold transition-all hover:border-slate-900 dark:hover:border-white lang-btn cursor-pointer" id="lang-fr-CA">Français (CA)</button>
+                        <button onclick="changeLanguage('pt')" class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold transition-all hover:border-slate-900 dark:hover:border-white lang-btn cursor-pointer" id="lang-pt">Português</button>
+                        <button onclick="changeLanguage('zh')" class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold transition-all hover:border-slate-900 dark:hover:border-white lang-btn cursor-pointer" id="lang-zh">繁體中文</button>
+                        <button onclick="changeLanguage('ko')" class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold transition-all hover:border-slate-900 dark:hover:border-white lang-btn cursor-pointer" id="lang-ko">한국어</button>
+                        <button onclick="changeLanguage('ru')" class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold transition-all hover:border-slate-900 dark:hover:border-white lang-btn cursor-pointer" id="lang-ru">Русский</button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-light" data-t="settings_lang_hint">Updates labels and pop-ups immediately.</p>
+                </div>
+
+                <!-- Tile 2: Appearance & Distance Units -->
+                <div class="aspect-square rounded-3xl border border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/50 p-6 flex flex-col justify-between">
+                    <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest block" data-t="settings_appearance_units_label">Display & Units</label>
+                    <div class="space-y-5 my-auto">
+                        <div class="space-y-2">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 block" data-t="settings_theme_label">Dark Mode</span>
+                            <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-1">
+                                <button type="button" id="theme-light-btn" onclick="setThemeMode('light')" class="px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer" data-t="theme_light">Light</button>
+                                <button type="button" id="theme-dark-btn" onclick="setThemeMode('dark')" class="px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer" data-t="theme_dark">Dark</button>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 block" data-t="settings_unit_label">Nearest Distance Unit</span>
+                            <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-1">
+                                <button type="button" id="unit-km-btn" onclick="setDistanceUnit('km')" class="px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer" data-t="unit_km">Kilometres (km)</button>
+                                <button type="button" id="unit-mi-btn" onclick="setDistanceUnit('mi')" class="px-4 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer" data-t="unit_mi">Miles (mi)</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-light" data-t="settings_appearance_units_hint">Saved locally for your browser.</p>
+                </div>
+
+                <!-- Tile 3: App Pop-up Settings -->
+                <div class="aspect-square rounded-3xl border border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/50 p-6 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest block" data-t="settings_app_popup_label">App Pop-up Settings</label>
+                        <button type="button" id="desktop-mobile-info-btn" onclick="openDesktopViewNotice()" class="hidden text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white underline cursor-pointer" data-t="desktop_info_link">Why disabled?</button>
+                    </div>
+                    <p id="mobile-settings-status" class="text-xs text-slate-500 dark:text-slate-400 font-light leading-relaxed my-auto" data-t="settings_app_popup_desc">Reset viewport scaling if desktop loads on mobile, or reset and re-open the Add to Home Screen pop-up.</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="reset-view-btn" onclick="resetMobileView()" class="px-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-xl text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-slate-900 transition-colors cursor-pointer" data-t="reset_view_btn">Reset View</button>
+                        <button type="button" id="reset-ios-popup-btn" onclick="resetIosHomePopup()" class="px-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 rounded-xl text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-slate-200 hover:border-slate-900 transition-colors cursor-pointer" data-t="reset_ios_popup_btn">Reset Pop-up</button>
                     </div>
                 </div>
 
-                <!-- Favorites Section -->
-                <div class="space-y-4 pt-12 border-t border-slate-100">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="heart" class="text-red-500" size="18"></i>
-                        <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest block" data-t="settings_fav_label">Favorited Endpoints</label>
+                <!-- Tile 4: Favourites -->
+                <div id="settings-favourites-section" class="aspect-square rounded-3xl border border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/50 p-6 flex flex-col justify-between overflow-hidden">
+                    <div class="flex items-center justify-between gap-2 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="heart" class="text-red-500" size="16"></i>
+                            <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest block" data-t="settings_fav_label">Favourites</label>
+                        </div>
+                        <button type="button" onclick="clearFavorites()" id="clear-favorites-btn" class="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-red-500 transition-colors cursor-pointer" data-t="clear_favourites">Clear Favourites</button>
                     </div>
-                    <div id="favorites-list" class="divide-y divide-slate-100 border rounded-2xl overflow-hidden bg-slate-50/30">
-                        <!-- Favorites items here -->
+                    <div id="favorites-list" class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-2xl overflow-y-auto bg-white dark:bg-slate-950 flex-1 my-4 no-scrollbar"></div>
+                    <p class="text-[11px] text-slate-400 font-light shrink-0" data-t="settings_fav_hint">Saved locally in your browser.</p>
+                </div>
+
+                <!-- Tile 5: Booth Info Card Generator -->
+                <div class="sm:col-span-2 rounded-3xl border border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/50 p-6 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest block" data-t="card_gen_label">Booth Info Card Generator</label>
+                        <span class="text-[10px] font-mono text-slate-400">PNG · TXT · PDF · DOCX · HTML</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input
+                            id="card-booth-id-input"
+                            type="text"
+                            list="booth-id-suggestions"
+                            placeholder="Enter Booth ID (e.g. BR-MG-BEL-93855)"
+                            class="flex-1 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-mono focus:outline-none focus:border-blue-600"
+                            data-t-placeholder="card_id_placeholder"
+                        >
+                        <datalist id="booth-id-suggestions"></datalist>
+                        <button type="button" onclick="previewBoothCard()" class="bg-slate-900 dark:bg-blue-600 text-white px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-blue-600 dark:hover:bg-blue-500 transition-colors cursor-pointer shrink-0" data-t="card_preview_btn">Load Card</button>
+                    </div>
+
+                    <p id="card-gen-status" class="text-xs text-slate-500 dark:text-slate-400 font-light"></p>
+
+                    <div id="card-preview-box" class="hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-6 space-y-4">
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <span id="card-out-id" class="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400"></span>
+                                <h3 id="card-out-location" class="text-2xl font-black tracking-tight mt-1"></h3>
+                                <p id="card-out-desc" class="text-sm text-slate-500 dark:text-slate-400 font-light mt-2"></p>
+                            </div>
+                            <code id="card-out-coords" class="text-xs bg-slate-100 dark:bg-slate-900 px-2.5 py-1 rounded font-mono shrink-0"></code>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <button type="button" onclick="exportBoothCard('png')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-widest hover:border-blue-600 cursor-pointer">PNG</button>
+                            <button type="button" onclick="exportBoothCard('txt')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-widest hover:border-blue-600 cursor-pointer">TXT</button>
+                            <button type="button" onclick="exportBoothCard('pdf')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-widest hover:border-blue-600 cursor-pointer">PDF</button>
+                            <button type="button" onclick="exportBoothCard('docx')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-widest hover:border-blue-600 cursor-pointer">DOCX</button>
+                            <button type="button" onclick="exportBoothCard('html')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-widest hover:border-blue-600 cursor-pointer">HTML</button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </main>
 
+    <!-- iPhone Add to Home Screen Pop-up (Mobile Only) -->
+    <div id="ios-home-popup" class="fixed inset-0 z-50 hidden md:hidden items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="ios-popup-title">
+        <div class="absolute inset-0 bg-slate-900/30 backdrop-blur-xs cursor-pointer" onclick="dismissIosHomePopup()"></div>
+        <div class="relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-5">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <img
+                        src="https://raw.githubusercontent.com/payphonemapper/fonectrix/refs/heads/main/apple-touch-icon.png"
+                        alt="Fonectrix Home Screen Icon"
+                        class="w-14 h-14 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-xs shrink-0 object-cover"
+                        onerror="this.onerror=null; this.src='apple-touch-icon.png';"
+                    >
+                    <div>
+                        <h3 id="ios-popup-title" class="text-base font-black tracking-tight" data-t="ios_popup_title">Add to Home Screen</h3>
+                        <p class="text-xs text-slate-400 font-light" data-t="ios_popup_sub">Fonectrix</p>
+                    </div>
+                </div>
+                <button type="button" onclick="dismissIosHomePopup()" class="text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors p-1 cursor-pointer" aria-label="Close">
+                    <i data-lucide="x" size="18"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-600 dark:text-slate-300 font-light leading-relaxed" data-t="ios_popup_intro">
+                Install Fonectrix on your iPhone Home Screen:
+            </p>
+
+            <ol class="space-y-2.5 text-xs text-slate-700 dark:text-slate-200 list-decimal list-inside bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-2xl p-4">
+                <li data-t="ios_step_1">Open Fonectrix in Safari on your iPhone.</li>
+                <li class="flex items-center flex-wrap gap-1">
+                    <span data-t="ios_step_2_prefix">Tap the Share button</span>
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-blue-600 dark:text-blue-400 align-middle" aria-label="Share icon">
+                        <i data-lucide="share" size="14"></i>
+                    </span>
+                    <span data-t="ios_step_2_suffix">(square with an up arrow).</span>
+                </li>
+                <li data-t="ios_step_3">Scroll down and tap Add to Home Screen.</li>
+                <li data-t="ios_step_4">Confirm the name and tap Add.</li>
+            </ol>
+
+            <button type="button" onclick="dismissIosHomePopup()" class="w-full bg-slate-900 dark:bg-blue-600 text-white py-3 rounded-2xl text-xs font-bold uppercase tracking-widest hover:bg-blue-600 dark:hover:bg-blue-500 transition-colors cursor-pointer" data-t="ios_popup_dismiss">Got it</button>
+        </div>
+    </div>
+
+    <!-- Desktop Viewport Notice Modal -->
+    <div id="desktop-notice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-6" role="dialog" aria-modal="true" aria-labelledby="desktop-notice-title">
+        <div class="absolute inset-0 bg-slate-900/20 backdrop-blur-xs cursor-pointer" onclick="closeDesktopViewNotice()"></div>
+        <div class="relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-5">
+            <div class="flex items-start justify-between gap-4">
+                <h3 id="desktop-notice-title" class="text-sm font-black uppercase tracking-widest" data-t="desktop_notice_title">Desktop View Active</h3>
+                <button type="button" onclick="closeDesktopViewNotice()" class="text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer" aria-label="Close">
+                    <i data-lucide="x" size="18"></i>
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 font-light leading-relaxed" data-t="desktop_notice_body">
+                That feature isn't needed when viewing on desktop view. This control only applies to mobile viewports.
+            </p>
+            <div class="flex justify-end">
+                <button type="button" onclick="closeDesktopViewNotice()" class="bg-slate-900 dark:bg-blue-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-blue-600 cursor-pointer" data-t="desktop_notice_ok">Got it</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Detail View Drawer -->
     <div id="drawer-overlay" class="fixed inset-0 z-50 hidden flex items-center justify-end p-0 md:p-6">
         <div class="absolute inset-0 bg-slate-900/10 backdrop-blur-sm opacity-0 transition-opacity duration-300 cursor-pointer" id="drawer-bg" onclick="closeDrawer()"></div>
-        <div id="drawer-content" class="relative bg-white h-full w-full max-w-md shadow-2xl border-l border-slate-100 p-8 flex flex-col drawer-transition hidden-drawer overflow-y-auto no-scrollbar">
+        <div id="drawer-content" class="relative bg-white dark:bg-slate-900 h-full w-full max-w-md shadow-2xl border-l border-slate-100 dark:border-slate-800 p-8 flex flex-col drawer-transition hidden-drawer overflow-y-auto no-scrollbar">
             <div class="flex justify-between items-start">
                 <button onclick="toggleFavoriteCurrent()" class="text-slate-300 hover:text-red-500 transition-colors p-2" id="drawer-fav-btn">
                     <i data-lucide="heart" size="24"></i>
                 </button>
-                <button onclick="closeDrawer()" class="text-slate-300 hover:text-slate-900 transition-colors p-2">
+                <button onclick="closeDrawer()" class="text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors p-2">
                     <i data-lucide="x" size="24"></i>
                 </button>
             </div>
-
-            <div class="mt-8 flex-1 space-y-10" id="drawer-body">
-                <!-- Detail content injected here -->
-            </div>
-
-            <footer class="text-[10px] font-bold uppercase text-slate-300 tracking-widest text-center mt-12 pb-4" data-t="drawer_footer">
-            </footer>
+            <div class="mt-8 flex-1 space-y-10" id="drawer-body"></div>
+            <footer class="text-[10px] font-bold uppercase text-slate-300 tracking-widest text-center mt-12 pb-4" data-t="drawer_footer"></footer>
         </div>
     </div>
 
     <!-- Footer -->
-    <footer class="max-w-4xl mx-auto px-6 py-20 mt-12 border-t border-slate-100">
+    <footer class="max-w-4xl mx-auto px-6 py-20 mt-12 border-t border-slate-100 dark:border-slate-800">
         <div class="flex flex-col md:flex-row justify-between items-center w-full gap-6 text-center md:text-left">
-            <p class="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
+            <p class="text-slate-300 dark:text-slate-600 text-[10px] font-bold uppercase tracking-widest">
                 © 2026 Fonectrix Data Inc.
             </p>
         </div>
@@ -1506,104 +1676,67 @@ United States,Wisconsin,"44.83362, -87.37437","Payphone - 107 S 4th Ave, Sturgeo
 United States,Wisconsin,"43.0545, -89.07488","Payphone - 109 N Main St, Deerfield, WI 53531",US-WI-DEE-07488
 United States,Wyoming,"41.16019, -104.76412","Payphone - 3702 Dell Range Blvd, Cheyenne, WY 82009",US-WY-CHE-76412`;
 
+        const STORAGE_FAV_KEY = 'fonectrix_favourites_v1';
+        const STORAGE_LANG_KEY = 'fonectrix_lang_v1';
+        const STORAGE_VIEWPORT_KEY = 'fonectrix_viewport_mode_v1';
+        const STORAGE_IOS_POPUP_KEY = 'fonectrix_ios_popup_dismissed_v1';
+        const STORAGE_THEME_KEY = 'fonectrix_theme_v1';
+        const STORAGE_UNIT_KEY = 'fonectrix_distance_unit_v1';
+        const DEFAULT_VIEWPORT = 'width=device-width, initial-scale=1.0';
+        const DESKTOP_BREAKPOINT = 768;
+        const KM_TO_MI = 0.621371;
+
         const I18N = {
             en: {
-                nav_index: "Index", nav_nearest: "Nearest", nav_stats: "Stats", nav_settings: "Settings",
+                nav_index: "Index", nav_nearest: "Nearest", nav_stats: "Stats", nav_donate: "Donate", nav_settings: "Settings",
                 hero_title: "Making Booths Easy To Find",
-                hero_subtitle: "Discover and preserve the heritage of public communication access points across continents worldwide.",
+                hero_subtitle: "Discover and preserve public communication access points across continents.",
                 search_placeholder: "Search locations or enter the Booth ID...",
-                stats_global_label: "Global Reach", stats_global_sub: "Sovereign Nations",
-                stats_access_label: "Total Access Points", stats_access_sub: "Verified Public Booths",
-                stats_density: "Regional Density",
+                all_global: "All Global",
+                stats_global_label: "Global Reach", stats_global_sub: "Countries",
+                stats_access_label: "Total Phones Mapped", stats_access_sub: "Verified Public Booths",
+                stats_density: "Regional Density", stats_mode_count: "Count", stats_mode_percent: "%",
+                donate_title: "Support PayFoneMap Team",
+                donate_subtitle: "Independent, community-funded mapping project supporting public telephone documentation and infrastructure.",
+                donate_scroll_btn: "Support our Team",
                 settings_title: "Application Settings",
                 settings_lang_label: "Regional Language",
-                settings_fav_label: "Favorited Endpoints",
+                settings_lang_hint: "Updates labels and pop-ups immediately.",
+                settings_appearance_units_label: "Display & Units",
+                settings_theme_label: "Dark Mode",
+                theme_light: "Light", theme_dark: "Dark",
+                settings_unit_label: "Nearest Distance Unit",
+                unit_km: "Kilometres (km)", unit_mi: "Miles (mi)",
+                settings_appearance_units_hint: "Saved locally for your browser.",
+                settings_app_popup_label: "App Pop-up Settings",
+                settings_app_popup_desc: "Reset viewport scaling if desktop loads on mobile, or reset and re-open the Add to Home Screen pop-up.",
+                reset_view_btn: "Reset View", reset_ios_popup_btn: "Reset Pop-up",
+                ios_popup_reset_done: "Pop-up reset and opened for mobile view.",
+                ios_popup_title: "Add to Home Screen", ios_popup_sub: "Fonectrix",
+                ios_popup_intro: "Install Fonectrix on your iPhone Home Screen:",
+                ios_step_1: "Open Fonectrix in Safari on your iPhone.",
+                ios_step_2_prefix: "Tap the Share button", ios_step_2_suffix: "(square with an up arrow).",
+                ios_step_3: "Scroll down and tap Add to Home Screen.",
+                ios_step_4: "Confirm the name and tap Add.",
+                ios_popup_dismiss: "Got it",
+                desktop_info_link: "Why disabled?",
+                desktop_notice_title: "Desktop View Active",
+                desktop_notice_body: "That feature isn't needed when viewing on desktop view. This control only applies to mobile viewports.",
+                desktop_notice_ok: "Got it",
+                view_reset_done: "Mobile viewport reset to default.",
+                settings_fav_label: "Favourites", settings_fav_hint: "Saved locally in your browser.",
+                clear_favourites: "Clear Favourites", clear_favourites_confirm: "Clear all saved favourites?",
+                no_favourites: "No favourites saved yet.",
+                card_gen_label: "Booth Info Card Generator",
+                card_id_placeholder: "Enter Booth ID (e.g. BR-MG-BEL-93855)",
+                card_preview_btn: "Load Card",
+                card_not_found: "No booth found with that ID.",
+                card_loaded: "Info card ready to export.",
+                nearest_results_prefix: "Results for", nearest_closest_header: "Auto-located Closest Booths",
                 drawer_observation: "Observation", drawer_geodata: "Geodata",
                 drawer_maps_btn: "Open in Maps", drawer_footer: "Powered by PayFoneMap.com",
-                footer_data: "Data Contribution", footer_api: "Open API",
                 no_results: "No matching record found.", clear_search: "Clear Search",
-                nearest_btn: "Find Nearest Booths", nearest_error: "Location access denied or unavailable.", nearest_finding: "Locating...",
-                nearest_warning: "Find Nearest Booths may not have correct permissions to use location services on this platform."
-            },
-            pt: {
-                nav_index: "Índice", nav_nearest: "Próximos", nav_stats: "Estatísticas", nav_settings: "Configurações",
-                hero_title: "Diretório Público de Discagem",
-                hero_subtitle: "Explore, localize e preserve o legado dos pontos de acesso à comunicação pública global em redes soberanas verificadas.",
-                search_placeholder: "Pesquisar locais ou IDs...",
-                stats_global_label: "Alcance Global", stats_global_sub: "Nações Soberanas",
-                stats_access_label: "Total de Pontos", stats_access_sub: "Cabines Públicas Verificadas",
-                stats_density: "Densidade Regional",
-                settings_title: "Configurações do App",
-                settings_lang_label: "Idioma Regional",
-                settings_fav_label: "Endpoints Favoritos",
-                drawer_observation: "Observação", drawer_geodata: "Geodados",
-                drawer_maps_btn: "Abrir no Mapa", drawer_footer: "Powered by PayFoneMap.com",
-                no_results: "Nenhum registro encontrado.", clear_search: "Limpar Pesquisa",
-                nearest_btn: "Encontrar Cabines Próximas", nearest_error: "Acesso à localização negado.", nearest_finding: "Localizando..."
-            },
-            zh: {
-                nav_index: "索引", nav_nearest: "最近", nav_stats: "統計", nav_settings: "設置",
-                hero_title: "公共撥號目錄",
-                hero_subtitle: "探索、定位並維護經過驗證的主權網絡中全球公共通信訪問點的遺產。",
-                search_placeholder: "搜索地點或編號...",
-                stats_global_label: "全球覆蓋", stats_global_sub: "主權國家",
-                stats_access_label: "總訪問點", stats_access_sub: "已驗證公共電話亭",
-                stats_density: "區域密度",
-                settings_title: "應用程序設置",
-                settings_lang_label: "地區語言",
-                settings_fav_label: "收藏的終端",
-                drawer_observation: "備註", drawer_geodata: "地理數據",
-                drawer_maps_btn: "在地圖中開啟", drawer_footer: "Powered by PayFoneMap.com",
-                no_results: "未找到符合的記錄。", clear_search: "清除搜索",
-                nearest_btn: "查找最近的電話亭", nearest_error: "無法訪問位置信息。", nearest_finding: "定位中..."
-            },
-            ko: {
-                nav_index: "인덱스", nav_nearest: "가장 가까운", nav_stats: "통계", nav_settings: "설정",
-                hero_title: "공공 다이얼 디렉토리",
-                hero_subtitle: "검증된 국가 네트워크 전반에서 글로벌 공공 통신 액세스 포인트의 유산을 탐색하고, 위치를 찾고, 보존하세요.",
-                search_placeholder: "위치 또는 ID 검색...",
-                stats_global_label: "글로벌 범위", stats_global_sub: "기록된 국가 수",
-                stats_access_label: "총 액세스 포인트", stats_access_sub: "확인된 공중전화 부스",
-                stats_density: "지역별 밀도",
-                settings_title: "애플리케이션 설정",
-                settings_lang_label: "지역 언어",
-                settings_fav_label: "즐겨찾는 부스",
-                drawer_observation: "관찰 내용", drawer_geodata: "지리 데이터",
-                drawer_maps_btn: "지도에서 열기", drawer_footer: "Powered by PayFoneMap.com",
-                no_results: "검색 결과가 없습니다.", clear_search: "검색 초기화",
-                nearest_btn: "가장 가까운 부스 찾기", nearest_error: "위치 액세스 거부.", nearest_finding: "위치 확인 중..."
-            },
-            "fr-CA": {
-                nav_index: "Index", nav_nearest: "Le plus proche", nav_stats: "Stats", nav_settings: "Paramètres",
-                hero_title: "Le Répertoire Public",
-                hero_subtitle: "Explorez, localisez et préservez l'héritage des points d'accès mondiaux aux communications publiques à travers des réseaux souverains vérifiés.",
-                search_placeholder: "Rechercher des lieux ou des IDs...",
-                stats_global_label: "Portée mondiale", stats_global_sub: "Nations souveraines",
-                stats_access_label: "Points d'accès totaux", stats_access_sub: "Cabines publiques vérifiées",
-                stats_density: "Densité régionale",
-                settings_title: "Paramètres de l'application",
-                settings_lang_label: "Langue régionale",
-                settings_fav_label: "Endpoints favoris",
-                drawer_observation: "Observation", drawer_geodata: "Géodonnées",
-                drawer_maps_btn: "Ouvrir dans Maps", drawer_footer: "Powered by PayFoneMap.com",
-                no_results: "Aucun enregistrement trouvé.", clear_search: "Effacer la recherche",
-                nearest_btn: "Trouver les cabines proches", nearest_error: "Accès à la localisation refusé.", nearest_finding: "Localisation..."
-            },
-            ru: {
-                nav_index: "Индекс", nav_nearest: "Ближайшие", nav_stats: "Статистика", nav_settings: "Настройки",
-                hero_title: "Общественный реестр",
-                hero_subtitle: "Исследуйте, находите и сохраняйте наследие глобальных точек общественного доступа к связи в проверенных государственных сетях.",
-                search_placeholder: "Поиск мест или ID...",
-                stats_global_label: "Глобальный охват", stats_global_sub: "Суверенные государства",
-                stats_access_label: "Всего точек доступа", stats_access_sub: "Проверенные общественные кабины",
-                stats_density: "Региональная плотность",
-                settings_title: "Настройки приложения",
-                settings_lang_label: "Региональный язык",
-                settings_fav_label: "Избранные точки",
-                drawer_observation: "Описание", drawer_geodata: "Геоданные",
-                drawer_maps_btn: "Открыть в картах", drawer_footer: "Powered by PayFoneMap.com",
-                no_results: "Совпадающих записей не найдено.", clear_search: "Очистить поиск",
-                nearest_btn: "Найти ближайшие кабины", nearest_error: "Доступ к геоданным запрещен.", nearest_finding: "Поиск..."
+                nearest_btn: "Find Nearest Booths", nearest_error: "Location access denied or unavailable.", nearest_finding: "Locating..."
             }
         };
 
@@ -1611,73 +1744,384 @@ United States,Wyoming,"41.16019, -104.76412","Payphone - 3702 Dell Range Blvd, C
         let currentCountry = '';
         let currentView = 'list';
         let currentLang = 'en';
+        let statsDisplayMode = 'count';
+        let themeMode = 'light';
+        let distanceUnit = 'km';
         let booths = [];
         let favorites = [];
         let nearestBooths = [];
+        let activeRegionFilter = null;
         let activeBoothId = null;
+        let selectedCardBooth = null;
+
+        function setThemeMode(mode) {
+            themeMode = mode === 'dark' ? 'dark' : 'light';
+            document.documentElement.classList.toggle('dark', themeMode === 'dark');
+            try { localStorage.setItem(STORAGE_THEME_KEY, themeMode); } catch (_) {}
+            syncThemeAndUnitButtons();
+        }
+
+        function setDistanceUnit(unit) {
+            distanceUnit = unit === 'mi' ? 'mi' : 'km';
+            try { localStorage.setItem(STORAGE_UNIT_KEY, distanceUnit); } catch (_) {}
+            syncThemeAndUnitButtons();
+            if (nearestBooths.length > 0 && !activeRegionFilter) renderNearestList(false);
+        }
+
+        function formatDistance(km) {
+            if (distanceUnit === 'mi') return `${(km * KM_TO_MI).toFixed(1)} mi`;
+            return `${km.toFixed(1)} km`;
+        }
+
+        function syncThemeAndUnitButtons() {
+            const active = 'px-4 py-2 rounded-lg text-xs font-bold bg-blue-700 text-white transition-colors cursor-pointer';
+            const inactive = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition-colors cursor-pointer';
+            const lightBtn = document.getElementById('theme-light-btn');
+            const darkBtn = document.getElementById('theme-dark-btn');
+            const kmBtn = document.getElementById('unit-km-btn');
+            const miBtn = document.getElementById('unit-mi-btn');
+            if (lightBtn && darkBtn) {
+                lightBtn.className = themeMode === 'light' ? active : inactive;
+                darkBtn.className = themeMode === 'dark' ? active : inactive;
+            }
+            if (kmBtn && miBtn) {
+                kmBtn.className = distanceUnit === 'km' ? active : inactive;
+                miBtn.className = distanceUnit === 'mi' ? active : inactive;
+            }
+        }
+
+        function isDesktopView() { return window.innerWidth >= DESKTOP_BREAKPOINT; }
+
+        function setMobileControlDisabledState(btn, desktop) {
+            if (!btn) return;
+            btn.disabled = desktop;
+            btn.setAttribute('aria-disabled', String(desktop));
+            btn.classList.toggle('opacity-50', desktop);
+            btn.classList.toggle('cursor-not-allowed', desktop);
+            btn.classList.toggle('cursor-pointer', !desktop);
+        }
+
+        function syncMobileOnlyControls() {
+            const desktop = isDesktopView();
+            setMobileControlDisabledState(document.getElementById('reset-view-btn'), desktop);
+            setMobileControlDisabledState(document.getElementById('reset-ios-popup-btn'), desktop);
+            const infoBtn = document.getElementById('desktop-mobile-info-btn');
+            if (infoBtn) infoBtn.classList.toggle('hidden', !desktop);
+            if (desktop) hideIosHomePopup();
+        }
+
+        function isIosDevice() {
+            const ua = navigator.userAgent || '';
+            return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        }
+
+        function isStandaloneDisplay() {
+            return window.navigator.standalone === true ||
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        }
+
+        function showIosHomePopup() {
+            const popup = document.getElementById('ios-home-popup');
+            if (!popup || isDesktopView()) return;
+            popup.classList.remove('hidden');
+            popup.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function hideIosHomePopup() {
+            const popup = document.getElementById('ios-home-popup');
+            if (!popup) return;
+            popup.classList.add('hidden');
+            popup.classList.remove('flex');
+        }
+
+        function dismissIosHomePopup() {
+            hideIosHomePopup();
+            try { localStorage.setItem(STORAGE_IOS_POPUP_KEY, '1'); } catch (_) {}
+        }
+
+        function maybeAutoShowIosHomePopup() {
+            if (isDesktopView() || !isIosDevice() || isStandaloneDisplay()) return;
+            try { if (localStorage.getItem(STORAGE_IOS_POPUP_KEY) === '1') return; } catch (_) {}
+            showIosHomePopup();
+        }
+
+        function resetIosHomePopup() {
+            if (isDesktopView()) { openDesktopViewNotice(); return; }
+            try { localStorage.removeItem(STORAGE_IOS_POPUP_KEY); } catch (_) {}
+            const status = document.getElementById('mobile-settings-status');
+            if (status) status.textContent = I18N.en.ios_popup_reset_done;
+            showIosHomePopup();
+        }
+
+        function openDesktopViewNotice() {
+            const modal = document.getElementById('desktop-notice-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDesktopViewNotice() {
+            const modal = document.getElementById('desktop-notice-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function applyViewportMode() {
+            const meta = document.getElementById('viewport-meta');
+            if (!meta) return;
+            try {
+                if (localStorage.getItem(STORAGE_VIEWPORT_KEY) === 'desktop') {
+                    meta.setAttribute('content', 'width=1280');
+                    return;
+                }
+            } catch (_) {}
+            meta.setAttribute('content', DEFAULT_VIEWPORT);
+        }
+
+        function resetMobileView() {
+            if (isDesktopView()) { openDesktopViewNotice(); return; }
+            try { localStorage.removeItem(STORAGE_VIEWPORT_KEY); } catch (_) {}
+            applyViewportMode();
+            const status = document.getElementById('mobile-settings-status');
+            if (status) status.textContent = I18N.en.view_reset_done;
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const btn = document.getElementById('mobile-menu-btn');
+            if (!menu || !btn) return;
+            const willOpen = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !willOpen);
+            btn.setAttribute('aria-expanded', String(willOpen));
+        }
+
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const btn = document.getElementById('mobile-menu-btn');
+            if (menu) menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        function loadSavedState() {
+            try {
+                const savedTheme = localStorage.getItem(STORAGE_THEME_KEY);
+                if (savedTheme === 'dark' || savedTheme === 'light') themeMode = savedTheme;
+                const savedUnit = localStorage.getItem(STORAGE_UNIT_KEY);
+                if (savedUnit === 'mi' || savedUnit === 'km') distanceUnit = savedUnit;
+                const savedFavs = JSON.parse(localStorage.getItem(STORAGE_FAV_KEY) || '[]');
+                if (Array.isArray(savedFavs)) favorites = savedFavs;
+            } catch (_) {}
+        }
+
+        function saveFavorites() {
+            try { localStorage.setItem(STORAGE_FAV_KEY, JSON.stringify(favorites)); } catch (_) {}
+        }
 
         function parseCSV(text) {
             const lines = text.trim().split("\n");
             const headers = lines[0].split(",");
             return lines.slice(1).map(line => {
-                const values = line.split(/,(?=(?:(?:[^\"]*\"){2})*[^\"]*$)/);
+                const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
                 const obj = {};
                 headers.forEach((h, i) => {
-                    const cleanH = h.trim();
-                    const cleanV = values[i]?.replace(/^\"|\"$/g, "").trim() || "";
-                    obj[cleanH] = cleanV;
+                    obj[h.trim()] = (values[i] || "").replace(/^"|"$/g, "").trim();
                 });
                 return obj;
             });
         }
 
+        function populateBoothDatalist() {
+            const dl = document.getElementById('booth-id-suggestions');
+            if (!dl) return;
+            dl.innerHTML = booths.map(b => `<option value="${b['Booth ID']}">${b['Province/State']}, ${b.Country}</option>`).join('');
+        }
+
+        function previewBoothCard() {
+            const input = document.getElementById('card-booth-id-input');
+            const status = document.getElementById('card-gen-status');
+            const box = document.getElementById('card-preview-box');
+            const raw = (input?.value || '').trim().toUpperCase();
+            const booth = booths.find(b => b['Booth ID'].toUpperCase() === raw);
+
+            if (!booth) {
+                selectedCardBooth = null;
+                box.classList.add('hidden');
+                status.textContent = I18N.en.card_not_found;
+                return;
+            }
+
+            selectedCardBooth = booth;
+            document.getElementById('card-out-id').textContent = booth['Booth ID'];
+            document.getElementById('card-out-location').textContent = `${booth['Province/State']}, ${booth.Country}`;
+            document.getElementById('card-out-desc').textContent = booth.Description;
+            document.getElementById('card-out-coords').textContent = booth.Coordinates;
+            box.classList.remove('hidden');
+            status.textContent = I18N.en.card_loaded;
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function escapeXml(str) {
+            return String(str).replace(/[<>&'"]/g, c => ({
+                '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+            }[c]));
+        }
+
+        function buildCardHtml(b) {
+            return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeXml(b['Booth ID'])} Info Card</title><style>body{font-family:Inter,Arial,sans-serif;background:#f8fafc;padding:40px}.card{max-width:560px;margin:auto;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:32px}.id{font-size:12px;font-weight:800;color:#2563eb;letter-spacing:.1em}.loc{font-size:28px;font-weight:900;margin:8px 0 16px}.desc{color:#475569;line-height:1.6}.coords{margin-top:20px;font-family:monospace;background:#f1f5f9;padding:8px 12px;border-radius:8px;display:inline-block}</style></head><body><div class="card"><div class="id">${escapeXml(b['Booth ID'])}</div><div class="loc">${escapeXml(b['Province/State'])}, ${escapeXml(b.Country)}</div><p class="desc">${escapeXml(b.Description)}</p><div class="coords">${escapeXml(b.Coordinates)}</div></div></body></html>`;
+        }
+
+        function buildMinimalDocxBlob(b) {
+            const lines = [
+                `Fonectrix Booth Info Card`,
+                `Booth ID: ${b['Booth ID']}`,
+                `Location: ${b['Province/State']}, ${b.Country}`,
+                `Description: ${b.Description}`,
+                `Coordinates: ${b.Coordinates}`
+            ];
+            const bodyXml = lines.map(t => `<w:p><w:r><w:t>${escapeXml(t)}</w:t></w:r></w:p>`).join('');
+            const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyXml}</w:body></w:document>`;
+            const enc = new TextEncoder();
+            const data = enc.encode(docXml);
+            return new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        }
+
+        function buildMinimalPdfBlob(b) {
+            const safe = s => String(s).replace(/[^\x20-\x7E]/g, '-').replace(/([()\\])/g, '\\$1');
+            const stream = [
+                'BT', '/F1 18 Tf', '50 740 Td', `(Fonectrix Booth Info Card) Tj`,
+                '/F1 12 Tf', '0 -32 Td', `(Booth ID: ${safe(b['Booth ID'])}) Tj`,
+                '0 -22 Td', `(Location: ${safe(b['Province/State'])}, ${safe(b.Country)}) Tj`,
+                '0 -22 Td', `(Description: ${safe(b.Description)}) Tj`,
+                '0 -22 Td', `(Coordinates: ${safe(b.Coordinates)}) Tj`, 'ET'
+            ].join('\n');
+            const pdf = `%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Length ${stream.length} >> stream
+${stream}
+endstream endobj
+xref
+0 6
+0000000000 65535 f 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+9
+%%EOF`;
+            return new Blob([pdf], { type: 'application/pdf' });
+        }
+
+        function exportBoothCard(format) {
+            if (!selectedCardBooth) previewBoothCard();
+            const b = selectedCardBooth;
+            if (!b) return;
+            const slug = b['Booth ID'].replace(/[^A-Za-z0-9_-]/g, '_');
+
+            if (format === 'txt') {
+                const txt = `Fonectrix Booth Info Card\nBooth ID: ${b['Booth ID']}\nLocation: ${b['Province/State']}, ${b.Country}\nDescription: ${b.Description}\nCoordinates: ${b.Coordinates}\n`;
+                triggerDownload(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `${slug}-info-card.txt`);
+            } else if (format === 'html') {
+                triggerDownload(new Blob([buildCardHtml(b)], { type: 'text/html;charset=utf-8' }), `${slug}-info-card.html`);
+            } else if (format === 'pdf') {
+                triggerDownload(buildMinimalPdfBlob(b), `${slug}-info-card.pdf`);
+            } else if (format === 'docx') {
+                triggerDownload(buildMinimalDocxBlob(b), `${slug}-info-card.docx`);
+            } else if (format === 'png') {
+                const canvas = document.createElement('canvas');
+                canvas.width = 900;
+                canvas.height = 500;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(36, 36, canvas.width - 72, canvas.height - 72);
+                ctx.fillStyle = '#2563eb';
+                ctx.font = 'bold 20px Inter, Arial, sans-serif';
+                ctx.fillText(b['Booth ID'], 76, 106);
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 42px Inter, Arial, sans-serif';
+                ctx.fillText(`${b['Province/State']}, ${b.Country}`, 76, 166);
+                ctx.fillStyle = '#475569';
+                ctx.font = '22px Inter, Arial, sans-serif';
+                ctx.fillText(b.Description.slice(0, 68), 76, 236);
+                if (b.Description.length > 68) ctx.fillText(b.Description.slice(68, 136), 76, 270);
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '22px monospace';
+                ctx.fillText(`Coordinates: ${b.Coordinates}`, 76, 360);
+                canvas.toBlob(blob => {
+                    if (blob) triggerDownload(blob, `${slug}-info-card.png`);
+                }, 'image/png');
+            }
+        }
+
         function init() {
+            applyViewportMode();
+            loadSavedState();
+            setThemeMode(themeMode);
             booths = parseCSV(CSV_DATA);
-            applyLanguage();
+            populateBoothDatalist();
+            syncThemeAndUnitButtons();
+            syncMobileOnlyControls();
             renderFilters();
             renderList();
             renderStats();
             renderFavorites();
             renderRegionNavigation();
             lucide.createIcons();
-        }
+            maybeAutoShowIosHomePopup();
 
-        function applyLanguage() {
-            const langData = I18N[currentLang] || I18N.en;
-            document.querySelectorAll('[data-t]').forEach(el => {
-                const key = el.getAttribute('data-t');
-                if (langData[key]) el.textContent = langData[key];
-            });
-            document.querySelectorAll('[data-t-placeholder]').forEach(el => {
-                const key = el.getAttribute('data-t-placeholder');
-                if (langData[key]) el.placeholder = langData[key];
-            });
-            
-            document.querySelectorAll('.lang-btn').forEach(btn => {
-                btn.classList.toggle('bg-slate-900', btn.id === `lang-${currentLang}`);
-                btn.classList.toggle('text-white', btn.id === `lang-${currentLang}`);
+            window.addEventListener('resize', syncMobileOnlyControls);
+            document.addEventListener('click', (e) => {
+                const nav = document.querySelector('nav');
+                if (nav && !nav.contains(e.target)) closeMobileMenu();
             });
         }
 
         function changeLanguage(lang) {
             currentLang = lang;
-            applyLanguage();
-            renderFilters();
-            renderList();
-            renderFavorites();
-            renderRegionNavigation();
-            if (nearestBooths.length > 0) renderNearestList();
+            try { localStorage.setItem(STORAGE_LANG_KEY, lang); } catch (_) {}
+            const langData = I18N[currentLang] || I18N.en;
+            document.querySelectorAll('[data-t]').forEach(el => {
+                const k = el.getAttribute('data-t');
+                if (langData[k]) el.textContent = langData[k];
+            });
+            document.querySelectorAll('[data-t-placeholder]').forEach(el => {
+                const k = el.getAttribute('data-t-placeholder');
+                if (langData[k]) el.placeholder = langData[k];
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const active = btn.id === `lang-${currentLang}`;
+                btn.classList.toggle('bg-slate-900', active);
+                btn.classList.toggle('text-white', active);
+            });
+        }
+
+        function scrollToKofi() {
+            const panel = document.getElementById('kofi-panel');
+            if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
         function renderFilters() {
             const container = document.getElementById('country-filters');
             const countries = [...new Set(booths.map(b => b.Country))].filter(Boolean).sort();
-            
-            let html = `<button onclick="setCountry('')" class="px-3 py-1.5 text-[10px] font-bold uppercase rounded-full border cursor-pointer transition-all ${!currentCountry ? 'bg-slate-900 border-slate-900 text-white' : 'border-slate-100 text-slate-400 hover:border-slate-300'}">All Global</button>`;
-            
+            let html = `<button onclick="setCountry('')" class="px-3 py-1.5 text-[10px] font-bold uppercase rounded-full border cursor-pointer transition-all ${!currentCountry ? 'bg-slate-900 dark:bg-blue-600 border-slate-900 dark:border-blue-600 text-white' : 'border-slate-100 dark:border-slate-800 text-slate-400'}">All Global</button>`;
             countries.forEach(c => {
-                const isActive = currentCountry === c;
-                html += `<button onclick="setCountry('${c}')" class="px-3 py-1.5 text-[10px] font-bold uppercase rounded-full border border-slate-100 text-slate-400 hover:border-slate-300 cursor-pointer transition-all ${isActive ? 'bg-slate-900 border-slate-900 text-white' : ''}">${c}</button>`;
+                const active = currentCountry === c;
+                html += `<button onclick="setCountry('${c}')" class="px-3 py-1.5 text-[10px] font-bold uppercase rounded-full border cursor-pointer transition-all ${active ? 'bg-slate-900 dark:bg-blue-600 border-slate-900 dark:border-blue-600 text-white' : 'border-slate-100 dark:border-slate-800 text-slate-400'}">${c}</button>`;
             });
             container.innerHTML = html;
         }
@@ -1685,279 +2129,136 @@ United States,Wyoming,"41.16019, -104.76412","Payphone - 3702 Dell Range Blvd, C
         function renderList() {
             const container = document.getElementById('directory-list');
             const term = currentSearch.toLowerCase();
-
-            const filtered = booths.filter(p => {
-                const searchable = `${p['Booth ID']} ${p.Description} ${p['Province/State']} ${p.Country}`.toLowerCase();
-                const matchesSearch = searchable.includes(term);
-                const matchesCountry = !currentCountry || p.Country === currentCountry;
-                return matchesSearch && matchesCountry;
-            });
-
-            if (filtered.length === 0) {
-                const noResultsText = (I18N[currentLang] || I18N.en).no_results;
-                const clearText = (I18N[currentLang] || I18N.en).clear_search;
-                container.innerHTML = `
-                    <div class="py-24 text-center space-y-4">
-                        <span class="text-4xl">🔎</span>
-                        <p class="text-slate-400 font-light italic">${noResultsText}</p>
-                        <button onclick="resetState()" class="text-[10px] font-black uppercase tracking-widest text-blue-600 hover:text-blue-700 cursor-pointer">${clearText}</button>
-                    </div>`;
+            const filtered = booths.filter(p => `${p['Booth ID']} ${p.Description} ${p['Province/State']} ${p.Country}`.toLowerCase().includes(term) && (!currentCountry || p.Country === currentCountry));
+            if (!filtered.length) {
+                container.innerHTML = `<div class="py-24 text-center space-y-4"><p class="text-slate-400 font-light italic">No matching record found.</p><button onclick="resetState()" class="text-[10px] font-black uppercase tracking-widest text-blue-600 cursor-pointer">Clear Search</button></div>`;
                 return;
             }
-
             container.innerHTML = filtered.map(p => {
                 const isFav = favorites.includes(p['Booth ID']);
-                return `
-                <div class="py-10 group cursor-pointer flex justify-between items-center transition-all hover:translate-x-1" onclick="openDrawer('${p['Booth ID']}')">
-                    <div class="space-y-2 min-w-0 pr-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-[9px] font-black bg-slate-50 border border-slate-100 px-1.5 py-0.5 rounded text-slate-400 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-colors shrink-0 uppercase tracking-tighter">
-                                ${p['Booth ID']}
-                            </span>
-                            <h3 class="text-xl font-semibold text-slate-800 tracking-tight truncate">${p['Province/State']}, ${p.Country}</h3>
-                            ${isFav ? '<i data-lucide="heart" class="w-3 h-3 text-red-500 fill-red-500"></i>' : ''}
-                        </div>
-                        <p class="text-sm text-slate-400 max-w-xl truncate font-light leading-relaxed">
-                            ${p.Description}
-                        </p>
-                    </div>
-                    <i data-lucide="chevron-right" class="text-slate-200 group-hover:text-slate-900 transition-all shrink-0"></i>
-                </div>
-            `}).join('');
+                return `<div class="py-10 group cursor-pointer flex justify-between items-center transition-all hover:translate-x-1" onclick="openDrawer('${p['Booth ID']}')"><div class="space-y-2 min-w-0 pr-4"><div class="flex items-center gap-3"><span class="text-[9px] font-black bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 px-1.5 py-0.5 rounded text-slate-400 uppercase">${p['Booth ID']}</span><h3 class="text-xl font-semibold tracking-tight truncate">${p['Province/State']}, ${p.Country}</h3>${isFav ? '<i data-lucide="heart" class="w-3 h-3 text-red-500 fill-red-500"></i>' : ''}</div><p class="text-sm text-slate-400 max-w-xl truncate font-light">${p.Description}</p></div><i data-lucide="chevron-right" class="text-slate-200 dark:text-slate-700 shrink-0"></i></div>`;
+            }).join('');
             lucide.createIcons();
         }
+
+        function setStatsDisplayMode(mode) { statsDisplayMode = mode === 'percent' ? 'percent' : 'count'; renderStats(); }
 
         function renderStats() {
             const countriesCount = [...new Set(booths.map(b => b.Country))].filter(Boolean).length;
             document.getElementById('stat-countries').textContent = countriesCount;
             document.getElementById('stat-booths').textContent = booths.length;
-
             const counts = {};
-            booths.forEach(b => {
-                if(b.Country) counts[b.Country] = (counts[b.Country] || 0) + 1;
-            });
+            booths.forEach(b => { if (b.Country) counts[b.Country] = (counts[b.Country] || 0) + 1; });
             const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-
-            const container = document.getElementById('density-bars');
-            container.innerHTML = sorted.map(([country, count]) => {
-                const percentage = (count / booths.length) * 100;
-                return `
-                    <div class="flex items-center gap-8 group">
-                        <div class="w-32 md:w-40 text-xs font-bold uppercase tracking-widest truncate text-slate-500">${country}</div>
-                        <div class="flex-1 h-3 bg-slate-50 rounded-full relative overflow-hidden">
-                            <div class="absolute inset-0 bg-slate-900 rounded-full transform transition-transform duration-1000 origin-left" style="width: ${percentage}%"></div>
-                        </div>
-                        <div class="w-12 text-right text-xs font-mono font-bold text-slate-300 group-hover:text-slate-900 transition-colors">${count}</div>
-                    </div>
-                `;
+            document.getElementById('density-bars').innerHTML = sorted.map(([country, count]) => {
+                const pct = booths.length ? (count / booths.length) * 100 : 0;
+                const val = statsDisplayMode === 'percent' ? `${pct.toFixed(1)}%` : count;
+                return `<div class="flex items-center gap-6 md:gap-8"><div class="w-28 md:w-40 text-xs font-bold uppercase tracking-widest truncate">${country}</div><div class="flex-1 h-3 bg-slate-100 dark:bg-slate-800 rounded-full relative overflow-hidden"><div class="absolute inset-0 bg-blue-700 rounded-full" style="width:${pct}%"></div></div><div class="w-16 text-right text-sm font-mono font-black text-blue-700 dark:text-blue-400 tabular-nums">${val}</div></div>`;
             }).join('');
         }
 
         function renderFavorites() {
             const container = document.getElementById('favorites-list');
-            if (favorites.length === 0) {
-                container.innerHTML = '<div class="p-8 text-center text-xs text-slate-400 italic font-light">No favorites saved yet.</div>';
+            const clearBtn = document.getElementById('clear-favorites-btn');
+            if (clearBtn) clearBtn.classList.toggle('hidden', favorites.length === 0);
+            if (!favorites.length) {
+                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 italic font-light">No favourites saved yet.</div>`;
                 return;
             }
-            
             container.innerHTML = favorites.map(id => {
                 const booth = booths.find(b => b['Booth ID'] === id);
                 if (!booth) return '';
-                return `
-                    <div class="flex items-center justify-between p-4 group">
-                        <div class="cursor-pointer flex-1" onclick="openDrawer('${id}')">
-                            <p class="text-sm font-bold text-slate-700">${booth['Province/State']}, ${booth.Country}</p>
-                            <p class="text-[10px] text-slate-400 font-mono tracking-tighter">${id}</p>
-                        </div>
-                        <button onclick="removeFavorite('${id}')" class="text-slate-200 hover:text-red-500 transition-colors">
-                            <i data-lucide="trash-2" size="16"></i>
-                        </button>
-                    </div>
-                `;
+                return `<div class="flex items-center justify-between p-4"><div class="cursor-pointer flex-1" onclick="openDrawer('${id}')"><p class="text-sm font-bold">${booth['Province/State']}, ${booth.Country}</p><p class="text-[10px] text-slate-400 font-mono">${id}</p></div><button onclick="removeFavorite('${id}')" class="text-slate-300 hover:text-red-500 cursor-pointer"><i data-lucide="trash-2" size="16"></i></button></div>`;
             }).join('');
             lucide.createIcons();
         }
 
+        function clearFavorites() {
+            if (!favorites.length || !window.confirm('Clear all saved favourites?')) return;
+            favorites = [];
+            saveFavorites();
+            renderFavorites();
+            renderList();
+            if (activeBoothId) updateDrawerFavIcon();
+        }
+
         function renderRegionNavigation() {
-            const container = document.getElementById('region-navigation');
             const map = {};
-            
             booths.forEach(b => {
                 if (!b.Country || !b['Province/State']) return;
                 if (!map[b.Country]) map[b.Country] = new Set();
                 map[b.Country].add(b['Province/State']);
             });
-
-            const sortedCountries = Object.keys(map).sort();
-            
-            container.innerHTML = sortedCountries.map(country => {
+            document.getElementById('region-navigation').innerHTML = Object.keys(map).sort().map(country => {
                 const provinces = [...map[country]].sort();
-                return `
-                    <div class="space-y-3">
-                        <h4 class="text-[10px] font-black uppercase text-slate-400 tracking-widest border-l-2 border-slate-100 pl-3">${country}</h4>
-                        <div class="flex flex-wrap gap-2">
-                            ${provinces.map(p => `
-                                <button onclick="setRegionFilter('${country}', '${p}')" class="px-4 py-2 border border-slate-100 rounded-xl text-xs font-bold hover:bg-slate-50 hover:border-slate-300 transition-all transition-colors cursor-pointer">
-                                    ${p}
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
+                return `<div class="space-y-3"><h4 class="text-[10px] font-black uppercase text-slate-400 tracking-widest border-l-2 border-slate-200 dark:border-slate-700 pl-3">${country}</h4><div class="flex flex-wrap gap-2">${provinces.map(p => `<button onclick="setRegionFilter('${country}', '${p}')" class="px-4 py-2 border border-slate-100 dark:border-slate-800 rounded-xl text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-900 cursor-pointer">${p}</button>`).join('')}</div></div>`;
             }).join('');
         }
 
-        function setRegionFilter(country, province) {
+        function renderRegionResults(country, province, shouldScroll = true) {
             const filtered = booths.filter(b => b.Country === country && b['Province/State'] === province);
             const container = document.getElementById('nearest-list');
-            container.innerHTML = `<div class="pt-8 pb-4 text-[10px] font-black uppercase text-blue-600 tracking-widest">Results for ${province}, ${country}</div>` + filtered.map(p => {
-                const isFav = favorites.includes(p['Booth ID']);
-                return `
-                <div class="py-10 group cursor-pointer flex justify-between items-center transition-all hover:translate-x-1" onclick="openDrawer('${p['Booth ID']}')">
-                    <div class="space-y-2 min-w-0 pr-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-[9px] font-black bg-slate-50 border border-slate-100 px-1.5 py-0.5 rounded text-slate-400 group-hover:bg-slate-900 group-hover:text-white transition-colors shrink-0 uppercase tracking-tighter">
-                                ${p['Booth ID']}
-                            </span>
-                            <h3 class="text-xl font-semibold text-slate-800 tracking-tight truncate">${p['Province/State']}, ${p.Country}</h3>
-                            ${isFav ? '<i data-lucide="heart" class="w-3 h-3 text-red-500 fill-red-500"></i>' : ''}
-                        </div>
-                        <p class="text-sm text-slate-400 max-w-xl truncate font-light leading-relaxed">
-                            ${p.Description}
-                        </p>
-                    </div>
-                    <i data-lucide="chevron-right" class="text-slate-200 group-hover:text-slate-900 transition-all shrink-0"></i>
-                </div>
-            `}).join('');
-            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            container.innerHTML = `<div class="pt-8 pb-4 text-[10px] font-black uppercase text-blue-600 tracking-widest">Results for ${province}, ${country}</div>` + filtered.map(p => `<div class="py-10 group cursor-pointer flex justify-between items-center" onclick="openDrawer('${p['Booth ID']}')"><div class="space-y-2 min-w-0 pr-4"><h3 class="text-xl font-semibold truncate">${p['Province/State']}, ${p.Country}</h3><p class="text-sm text-slate-400 truncate font-light">${p.Description}</p></div><i data-lucide="chevron-right" class="text-slate-200 shrink-0"></i></div>`).join('');
+            if (shouldScroll) container.scrollIntoView({ behavior: 'smooth', block: 'start' });
             lucide.createIcons();
         }
 
+        function setRegionFilter(country, province) { activeRegionFilter = { country, province }; renderRegionResults(country, province, true); }
+
         function getDistance(lat1, lon1, lat2, lon2) {
-            const R = 6371; 
-            const dLat = (lat2 - lat1) * (Math.PI / 180);
-            const dLon = (lon2 - lon1) * (Math.PI / 180);
-            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                      Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
-                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return R * c; 
+            const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
 
         function findNearest() {
             const statusEl = document.getElementById('nearest-status');
-            const langData = I18N[currentLang] || I18N.en;
             statusEl.classList.remove('hidden');
-            statusEl.textContent = langData.nearest_finding;
-            statusEl.className = "text-blue-500 font-light text-sm block mt-4";
-            
-            if (!navigator.geolocation) {
-                statusEl.textContent = langData.nearest_error;
-                statusEl.className = "text-red-500 font-light text-sm block mt-4";
-                return;
-            }
-
-            navigator.geolocation.getCurrentPosition((position) => {
-                const userLat = position.coords.latitude;
-                const userLon = position.coords.longitude;
-                
+            statusEl.textContent = 'Locating...';
+            if (!navigator.geolocation) { statusEl.textContent = 'Location access denied or unavailable.'; return; }
+            navigator.geolocation.getCurrentPosition(pos => {
                 nearestBooths = booths.map(b => {
-                    const coords = b.Coordinates.split(',');
-                    const bLat = parseFloat(coords[0]);
-                    const bLon = parseFloat(coords[1]);
-                    const dist = getDistance(userLat, userLon, bLat, bLon);
-                    return { ...b, distance: dist };
-                }).filter(b => !isNaN(b.distance)).sort((a, b) => a.distance - b.distance);
-                
+                    const [lat, lon] = b.Coordinates.split(',').map(Number);
+                    return { ...b, distance: getDistance(pos.coords.latitude, pos.coords.longitude, lat, lon) };
+                }).filter(b => !Number.isNaN(b.distance)).sort((a, b) => a.distance - b.distance);
+                activeRegionFilter = null;
                 statusEl.classList.add('hidden');
-                renderNearestList();
-            }, (error) => {
-                statusEl.textContent = langData.nearest_error;
-                statusEl.className = "text-red-500 font-light text-sm block mt-4";
-            });
+                renderNearestList(true);
+            }, () => { statusEl.textContent = 'Location access denied or unavailable.'; });
         }
 
-        function renderNearestList() {
+        function renderNearestList(shouldScroll = true) {
             const container = document.getElementById('nearest-list');
-            if (nearestBooths.length === 0) return;
-            
-            container.innerHTML = `<div class="pt-8 pb-4 text-[10px] font-black uppercase text-blue-600 tracking-widest">Auto-located Closest Booths</div>` + nearestBooths.map(p => {
-                const isFav = favorites.includes(p['Booth ID']);
-                return `
-                <div class="py-10 group cursor-pointer flex justify-between items-center transition-all hover:translate-x-1" onclick="openDrawer('${p['Booth ID']}')">
-                    <div class="space-y-2 min-w-0 pr-4">
-                        <div class="flex items-center gap-3">
-                            <span class="text-[9px] font-black bg-blue-50 border border-blue-100 px-2 py-0.5 rounded text-blue-600 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-colors shrink-0 uppercase tracking-tighter shadow-sm">
-                                ${(p.distance).toFixed(1)} km
-                            </span>
-                            <h3 class="text-xl font-semibold text-slate-800 tracking-tight truncate">${p['Province/State']}, ${p.Country}</h3>
-                            ${isFav ? '<i data-lucide="heart" class="w-3 h-3 text-red-500 fill-red-500"></i>' : ''}
-                        </div>
-                        <p class="text-sm text-slate-400 max-w-xl truncate font-light leading-relaxed">
-                            ${p.Description}
-                        </p>
-                    </div>
-                    <i data-lucide="chevron-right" class="text-slate-200 group-hover:text-slate-900 transition-all shrink-0"></i>
-                </div>
-            `}).join('');
-            
-            // Automatic scroll to the results list
-            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (!nearestBooths.length) return;
+            container.innerHTML = `<div class="pt-8 pb-4 text-[10px] font-black uppercase text-blue-600 tracking-widest">Auto-located Closest Booths</div>` + nearestBooths.map(p => `<div class="py-10 group cursor-pointer flex justify-between items-center" onclick="openDrawer('${p['Booth ID']}')"><div class="space-y-2 min-w-0 pr-4"><div class="flex items-center gap-3"><span class="text-[9px] font-black bg-blue-50 dark:bg-blue-950 border border-blue-100 dark:border-blue-800 px-2 py-0.5 rounded text-blue-600 dark:text-blue-400 uppercase">${formatDistance(p.distance)}</span><h3 class="text-xl font-semibold truncate">${p['Province/State']}, ${p.Country}</h3></div><p class="text-sm text-slate-400 truncate font-light">${p.Description}</p></div><i data-lucide="chevron-right" class="text-slate-200 shrink-0"></i></div>`).join('');
+            if (shouldScroll) container.scrollIntoView({ behavior: 'smooth', block: 'start' });
             lucide.createIcons();
         }
 
-        function handleSearch(val) {
-            currentSearch = val;
-            renderList();
-        }
-
-        function setCountry(c) {
-            currentCountry = c;
-            renderFilters();
-            renderList();
-        }
+        function handleSearch(val) { currentSearch = val; renderList(); }
+        function setCountry(c) { currentCountry = c; renderFilters(); renderList(); }
 
         function setView(v) {
             currentView = v;
-            document.getElementById('view-list').classList.toggle('hidden', v !== 'list');
-            document.getElementById('view-nearest').classList.toggle('hidden', v !== 'nearest');
-            document.getElementById('view-stats').classList.toggle('hidden', v !== 'stats');
-            document.getElementById('view-settings').classList.toggle('hidden', v !== 'settings');
-            
-            const btns = ['list', 'nearest', 'stats', 'settings'];
-            btns.forEach(id => {
+            ['list', 'nearest', 'stats', 'donate', 'settings'].forEach(id => {
+                document.getElementById(`view-${id}`).classList.toggle('hidden', v !== id);
                 const btn = document.getElementById(`btn-${id}`);
-                btn.className = `text-[10px] md:text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer ${v === id ? 'text-blue-600' : 'text-slate-400 hover:text-slate-900'}`;
+                if (btn) btn.className = `text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer ${v === id ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-900 dark:hover:text-white'}`;
             });
         }
 
-        function resetState() {
-            currentSearch = '';
-            currentCountry = '';
-            document.getElementById('search-input').value = '';
-            setView('list');
-            renderFilters();
-            renderList();
-        }
+        function resetState() { currentSearch = ''; currentCountry = ''; document.getElementById('search-input').value = ''; closeMobileMenu(); setView('list'); renderFilters(); renderList(); }
 
         function toggleFavoriteCurrent() {
             if (!activeBoothId) return;
-            const index = favorites.indexOf(activeBoothId);
-            if (index > -1) {
-                favorites.splice(index, 1);
-            } else {
-                favorites.push(activeBoothId);
-            }
-            updateDrawerFavIcon();
-            renderList();
-            renderFavorites();
+            const i = favorites.indexOf(activeBoothId);
+            if (i > -1) favorites.splice(i, 1); else favorites.push(activeBoothId);
+            saveFavorites(); updateDrawerFavIcon(); renderList(); renderFavorites();
         }
 
         function removeFavorite(id) {
             favorites = favorites.filter(f => f !== id);
-            renderFavorites();
-            renderList();
-            if (nearestBooths.length > 0) renderNearestList();
+            saveFavorites(); renderFavorites(); renderList();
             if (activeBoothId === id) updateDrawerFavIcon();
         }
 
@@ -1965,7 +2266,6 @@ United States,Wyoming,"41.16019, -104.76412","Payphone - 3702 Dell Range Blvd, C
             const btn = document.getElementById('drawer-fav-btn');
             const isFav = favorites.includes(activeBoothId);
             btn.classList.toggle('text-red-500', isFav);
-            btn.classList.toggle('text-slate-300', !isFav);
             btn.innerHTML = `<i data-lucide="heart" size="24" class="${isFav ? 'fill-red-500' : ''}"></i>`;
             lucide.createIcons();
         }
@@ -1974,57 +2274,13 @@ United States,Wyoming,"41.16019, -104.76412","Payphone - 3702 Dell Range Blvd, C
             const booth = booths.find(b => b['Booth ID'] === id);
             if (!booth) return;
             activeBoothId = id;
-
-            const body = document.getElementById('drawer-body');
-            const lang = I18N[currentLang] || I18N.en;
-            body.innerHTML = `
-                <div class="space-y-4">
-                    <span class="text-[10px] font-black uppercase text-blue-600 tracking-widest">${booth['Booth ID']}</span>
-                    <h2 class="text-4xl md:text-5xl font-black tracking-tighter leading-none text-slate-900">${booth['Province/State']}</h2>
-                    <p class="text-xl text-slate-400 font-light tracking-tight">${booth.Country}</p>
-                </div>
-
-                <div class="space-y-10 pt-4">
-                    <div class="flex gap-5">
-                        <div class="shrink-0 mt-1 text-slate-300"><i data-lucide="info" size="20"></i></div>
-                        <div>
-                            <span class="text-[9px] font-black uppercase text-slate-400 tracking-widest block mb-1">${lang.drawer_observation}</span>
-                            <p class="text-slate-600 font-light leading-relaxed text-sm md:text-base">${booth.Description}</p>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-5">
-                        <div class="shrink-0 mt-1 text-slate-300"><i data-lucide="map-pin" size="20"></i></div>
-                        <div>
-                            <span class="text-[9px] font-black uppercase text-slate-400 tracking-widest block mb-1">${lang.drawer_geodata}</span>
-                            <code class="text-xs bg-slate-50 px-2 py-1 rounded text-slate-500 font-mono tracking-tighter">${booth.Coordinates}</code>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-8">
-                    <a 
-                        href="https://www.google.com/maps?q=${booth.Coordinates.replace(/ /g, '')}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="w-full bg-slate-900 text-white h-14 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-blue-600 transition-all hover:scale-[1.02] active:scale-95 shadow-lg shadow-slate-100"
-                    >
-                        <i data-lucide="external-link" size="18"></i> ${lang.drawer_maps_btn}
-                    </a>
-                </div>
-            `;
-            
+            document.getElementById('drawer-body').innerHTML = `<div class="space-y-4"><span class="text-[10px] font-black uppercase text-blue-600 tracking-widest">${booth['Booth ID']}</span><h2 class="text-4xl font-black tracking-tighter">${booth['Province/State']}</h2><p class="text-xl text-slate-400 font-light">${booth.Country}</p></div><div class="space-y-8 pt-4"><div><span class="text-[9px] font-black uppercase text-slate-400 tracking-widest block mb-1">Observation</span><p class="text-slate-600 dark:text-slate-300 font-light">${booth.Description}</p></div><div><span class="text-[9px] font-black uppercase text-slate-400 tracking-widest block mb-1">Geodata</span><code class="text-xs bg-slate-50 dark:bg-slate-950 px-2 py-1 rounded font-mono">${booth.Coordinates}</code></div></div><div class="pt-8"><a href="https://www.google.com/maps?q=${booth.Coordinates.replace(/ /g, '')}" target="_blank" rel="noopener noreferrer" class="w-full bg-slate-900 dark:bg-blue-600 text-white h-14 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-blue-600">Open in Maps</a></div>`;
             updateDrawerFavIcon();
             const overlay = document.getElementById('drawer-overlay');
             const bg = document.getElementById('drawer-bg');
             const content = document.getElementById('drawer-content');
-
             overlay.classList.remove('hidden');
-            setTimeout(() => {
-                bg.classList.replace('opacity-0', 'opacity-100');
-                content.classList.remove('hidden-drawer');
-            }, 10);
-            
+            setTimeout(() => { bg.classList.replace('opacity-0', 'opacity-100'); content.classList.remove('hidden-drawer'); }, 10);
             document.body.style.overflow = 'hidden';
             lucide.createIcons();
         }
@@ -2033,15 +2289,9 @@ United States,Wyoming,"41.16019, -104.76412","Payphone - 3702 Dell Range Blvd, C
             const overlay = document.getElementById('drawer-overlay');
             const bg = document.getElementById('drawer-bg');
             const content = document.getElementById('drawer-content');
-
             bg.classList.replace('opacity-100', 'opacity-0');
             content.classList.add('hidden-drawer');
-            
-            setTimeout(() => {
-                overlay.classList.add('hidden');
-                document.body.style.overflow = '';
-                activeBoothId = null;
-            }, 400);
+            setTimeout(() => { overlay.classList.add('hidden'); document.body.style.overflow = ''; activeBoothId = null; }, 400);
         }
 
         window.onload = init;
